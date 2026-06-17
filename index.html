@@ -1,0 +1,121 @@
+<div id="game-container">
+    <h1>FUGA DA GRANNY</h1>
+    <div id="danger-meter">Sospetto di Granny: <span id="suspicion">Basso</span></div>
+    <hr>
+    <div id="room-desc">Ti svegli in una stanza buia. Senti dei passi al piano di sopra... Devi scappare.</div>
+    <div id="actions"></div>
+    <div id="inventory">Inventario: Vuoto</div>
+</div>
+
+<script>
+    let currentRoom = "camera";
+    let inventory = [];
+    let grannySuspicion = 0;
+
+    const rooms = {
+        camera: {
+            desc: "Sei nella camera da letto. C'è un letto vecchio e una porta che conduce al corridoio. C'è un cassetto socchiuso.",
+            actions: [
+                { text: "Controlla il cassetto", action: "cercareCassetto()" },
+                { text: "Esci nel corridoio", action: "muoviA('corridoio')" }
+            ]
+        },
+        corridoio: {
+            desc: "Un corridoio stretto. C'è un rumore di legno che scricchiola. Da qui puoi andare in cucina o alla porta principale.",
+            actions: [
+                { text: "Vai in cucina", action: "muoviA('cucina')" },
+                { text: "Vai alla porta principale", action: "muoviA('porta_principale')" },
+                { text: "Torna in camera", action: "muoviA('camera')" }
+            ]
+        },
+        cucina: {
+            desc: "Sei in cucina. C'è un tavolo ribaltato. Noti qualcosa luccicare per terra.",
+            actions: [
+                { text: "Raccogli la chiave", action: "raccogliChiave()" },
+                { text: "Torna nel corridoio", action: "muoviA('corridoio')" }
+            ]
+        },
+        porta_principale: {
+            desc: "La porta principale è sbarrata da un grosso lucchetto. Ti serve la chiave per uscire!",
+            actions: [
+                { text: "Usa la chiave", action: "tentaFuga()" },
+                { text: "Torna nel corridoio", action: "muoviA('corridoio')" }
+            ]
+        }
+    };
+
+    function aggiornaInterfaccia() {
+        const room = rooms[currentRoom];
+        document.getElementById("room-desc").innerText = room.desc;
+        
+        const actionsDiv = document.getElementById("actions");
+        actionsDiv.innerHTML = "";
+        
+        room.actions.forEach(act => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = act.text;
+            btn.setAttribute("onclick", act.action);
+            actionsDiv.appendChild(btn);
+        });
+
+        document.getElementById("inventory").innerText = "Inventario: " + (inventory.length > 0 ? inventory.join(", ") : "Vuoto");
+        
+        const sospettoTesto = ["Basso", "Medio", "ALTO!"];
+        if (grannySuspicion >= 3) {
+            document.getElementById("room-desc").innerText = "💥 Granny ti ha trovato! GAME OVER.";
+            actionsDiv.innerHTML = '<button class="btn" onclick="resetGioco()">Riprova</button>';
+            document.getElementById("suspicion").innerText = "CATTURATO";
+        } else {
+            document.getElementById("suspicion").innerText = sospettoTesto[grannySuspicion];
+        }
+    }
+
+    function muoviA(stanza) {
+        currentRoom = stanza;
+        if (Math.random() > 0.6) {
+            grannySuspicion++;
+            alert("Scricchiolio! Granny si avvicina...");
+        }
+        aggiornaInterfaccia();
+    }
+
+    function cercareCassetto() {
+        alert("Cassetto vuoto! Hai fatto rumore!");
+        grannySuspicion++;
+        aggiornaInterfaccia();
+    }
+
+    function raccogliChiave() {
+        if (!inventory.includes("Chiave")) {
+            inventory.push("Chiave");
+            alert("Hai preso la Chiave!");
+        }
+        aggiornaInterfaccia();
+    }
+
+    function tentaFuga() {
+        if (inventory.includes("Chiave")) {
+            document.getElementById("room-desc").innerText = "🎉 Sei scappato da Granny! HAI VINTO!";
+            document.getElementById("actions").innerHTML = '<button class="btn" onclick="resetGioco()">Rigiochi?</button>';
+        } else {
+            alert("Ti serve la chiave!");
+        }
+    }
+
+    function resetGioco() {
+        currentRoom = "camera";
+        inventory = [];
+        grannySuspicion = 0;
+        aggiornaInterfaccia();
+    }
+
+    aggiornaInterfaccia();
+</script>
+
+<style>
+    body { background: #1a1a1a; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+    #game-container { background: #222; border: 3px solid #5a0000; padding: 20px; border-radius: 8px; }
+    .btn { background: #5a0000; color: white; border: none; padding: 12px 20px; margin: 10px; cursor: pointer; font-size: 16px; border-radius: 5px; }
+    #danger-meter { color: #ff3333; }
+</style>
